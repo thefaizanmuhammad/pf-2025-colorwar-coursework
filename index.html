@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Play Color War, a browser recreation of a C++ coursework game featuring local two-player strategy, chain reactions, captures, and save/load support."
+    />
+    <meta name="theme-color" content="#f8f7f5" />
+    <meta property="og:title" content="Color War · C++ Coursework Project" />
+    <meta
+      property="og:description"
+      content="A local two-player browser game adapted from the original C++ coursework implementation."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <title>Color War · C++ Coursework Project</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#game">Skip to game</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#game" aria-label="Color War project home">
+          <strong>Color War</strong>
+          <span>C++ Coursework Project · 2025</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a class="active" href="#game">Game</a>
+          <a href="#about">About</a>
+          <a href="#how-to-play">How to Play</a>
+          <a href="#repository">Repository</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <section id="game" class="game-layout" aria-label="Color War game">
+        <aside class="sidebar">
+          <section class="panel setup-panel" aria-labelledby="setup-title">
+            <h2 class="compact-heading" id="setup-title">Game Setup</h2>
+            <p class="setup-summary">
+              Local two-player · Red versus Blue · Fixed 5 × 5 board
+            </p>
+            <p class="setup-note">
+              Red starts. Each player’s first move must use an empty cell.
+            </p>
+
+            <button class="button button-primary start-button" id="new-game" type="button">
+              Start New Game
+            </button>
+            <div class="action-grid">
+              <button class="button button-secondary" id="save-game" type="button">Save</button>
+              <button class="button button-secondary" id="load-game" type="button">Load</button>
+              <button class="button button-secondary" id="reset-board" type="button">
+                Reset Board
+              </button>
+              <button class="button button-secondary" id="delete-save" type="button">
+                Delete Saved Game
+              </button>
+            </div>
+            <p class="save-status" id="save-status" aria-live="polite">
+              No saved game found.
+            </p>
+          </section>
+
+          <section class="panel info-panel" aria-labelledby="info-title">
+            <h2 class="compact-heading" id="info-title">Game Info</h2>
+            <div class="player-list" aria-label="Player cell counts">
+              <div class="player-row">
+                <span class="player-marker player-red" aria-hidden="true"></span>
+                <span><strong>Red</strong><small>Red player</small></span>
+                <strong id="red-info-score">0</strong>
+              </div>
+              <div class="player-row">
+                <span class="player-marker player-blue" aria-hidden="true"></span>
+                <span><strong>Blue</strong><small>Blue player</small></span>
+                <strong id="blue-info-score">0</strong>
+              </div>
+            </div>
+
+            <dl class="game-details">
+              <div>
+                <dt>Turn</dt>
+                <dd id="turn-display">Red</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd id="game-status">Ready</dd>
+              </div>
+              <div>
+                <dt>Moves</dt>
+                <dd id="info-move-count">0</dd>
+              </div>
+              <div>
+                <dt>Objective</dt>
+                <dd>Capture every occupied cell by triggering chain reactions.</dd>
+              </div>
+            </dl>
+          </section>
+        </aside>
+
+        <div class="game-column">
+          <section class="panel board-panel" aria-labelledby="board-title">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Interactive browser recreation</p>
+                <h2 id="board-title">Game Board</h2>
+              </div>
+              <span class="turn-pill" id="turn-pill" aria-live="polite">Red’s turn</span>
+            </div>
+
+            <div class="status-strip" aria-label="Current game score">
+              <div><span>Red cells</span><strong id="red-score">0</strong></div>
+              <div><span>Total moves</span><strong id="move-count">0</strong></div>
+              <div><span>Blue cells</span><strong id="blue-score">0</strong></div>
+            </div>
+
+            <div class="board-stage">
+              <div class="board-frame">
+                <div class="column-labels" aria-hidden="true">
+                  <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span>
+                </div>
+                <div class="board-row-layout">
+                  <div class="row-labels" aria-hidden="true">
+                    <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span>
+                  </div>
+                  <div
+                    class="game-board"
+                    id="game-board"
+                    role="grid"
+                    aria-label="Color War 5 by 5 game board"
+                  ></div>
+                </div>
+              </div>
+
+              <div class="result-overlay" id="result-overlay" hidden>
+                <section
+                  class="result-card"
+                  id="result-card"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="result-title"
+                  aria-describedby="result-message"
+                  tabindex="-1"
+                >
+                  <div class="result-mark" id="result-mark" aria-hidden="true"></div>
+                  <p class="eyebrow">Match completed</p>
+                  <h2 id="result-title">Red wins</h2>
+                  <p id="result-message">Red captured every occupied cell.</p>
+                  <button class="button button-primary" id="result-new-game" type="button">
+                    Play Another Match
+                  </button>
+                </section>
+              </div>
+            </div>
+
+            <p class="move-message" id="board-status" aria-live="polite">Game ready</p>
+            <p class="board-help" id="board-help">
+              Select an empty cell for your first move. After that, play only on cells you own.
+            </p>
+          </section>
+
+          <section class="panel log-panel" aria-labelledby="log-title">
+            <div class="panel-heading log-heading">
+              <h2 class="compact-heading" id="log-title">Game Log</h2>
+              <button class="text-button" id="clear-log" type="button">Clear Log</button>
+            </div>
+            <ol class="game-log" id="activity-log" aria-live="polite"></ol>
+          </section>
+        </div>
+      </section>
+
+      <section id="about" class="content-section" aria-labelledby="about-title">
+        <p class="eyebrow">About this project</p>
+        <h2 id="about-title">Original C++ game logic, recreated for the browser.</h2>
+        <div class="content-grid">
+          <p>
+            The original Windows Console C++ coursework uses a 5 × 5 board, Red and
+            Blue players, mouse-based console input, explosions and captures, and
+            file-based save and load.
+          </p>
+          <p>
+            This browser recreation uses HTML, CSS, and Vanilla JavaScript while
+            preserving the first-move and own-cell rules, orthogonal spreading, chain
+            reactions, and winner detection. Browser storage replaces <code>save.txt</code>.
+          </p>
+        </div>
+      </section>
+
+      <section id="how-to-play" class="content-section" aria-labelledby="rules-title">
+        <p class="eyebrow">How to play</p>
+        <h2 id="rules-title">Build cells, trigger reactions, and capture the board.</h2>
+        <ol class="rules-list">
+          <li>Red plays first.</li>
+          <li>Each player’s first move must be made on an empty cell.</li>
+          <li>The first move places three beads in that cell.</li>
+          <li>After the first move, a player may select only a cell they own.</li>
+          <li>Selecting an owned cell increases its bead count by one.</li>
+          <li>A cell explodes when it reaches four beads.</li>
+          <li>An explosion sends one bead to each valid up, down, left, and right neighbour.</li>
+          <li>Every affected neighbour becomes owned by the current player.</li>
+          <li>Chain reactions continue until every cell contains fewer than four beads.</li>
+          <li>After both players have entered the board, the player who owns every occupied cell wins.</li>
+        </ol>
+      </section>
+
+      <section id="repository" class="content-section repository-section" aria-labelledby="repository-title">
+        <div>
+          <p class="eyebrow">Repository</p>
+          <h2 id="repository-title">C++ source and browser recreation in one project.</h2>
+          <p>
+            The repository preserves the original coursework file alongside the
+            playable browser recreation, game-engine tests, and implementation notes.
+          </p>
+        </div>
+        <div class="repository-actions">
+          <a class="button button-primary repository-button" href="/source/PF_Lab.cpp" download>
+            Download Original C++
+          </a>
+          <a
+            class="button button-secondary repository-button"
+            id="github-repository"
+            href=""
+            hidden
+          >
+            View GitHub Repository
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <strong>Color War — C++ Coursework Project</strong>
+      <span>Browser version built with HTML, CSS, and JavaScript</span>
+      <span>Faizan Muhammad</span>
+    </footer>
+
+    <script type="module" src="/src/app.js?v=shared-ui-3"></script>
+  </body>
+</html>
