@@ -1,6 +1,6 @@
 # Main portfolio integration
 
-After the GitHub repository and Vercel deployment are confirmed, update the main portfolio's existing **Color War** Coursework record instead of creating a duplicate.
+After confirming the Vercel deployment, update the main portfolio's existing **Color War** Coursework record instead of creating a duplicate.
 
 Recommended canonical values:
 
@@ -12,7 +12,7 @@ Year: 2025
 Status: Published
 Featured: true
 Technologies: C++, HTML, CSS, JavaScript, LocalStorage, Vercel
-Repository URL: use the confirmed public GitHub repository URL
+Repository URL: https://github.com/thefaizanmuhammad/pf-2025-colorwar-coursework
 Live URL: use the confirmed Vercel deployment URL
 ```
 
